@@ -53,3 +53,151 @@ struct NeutralColorExample: View {
 ```
 
 The `color` property adapts to the system appearance. Use `color(for:)` with an explicit `ColorScheme` when choosing the appearance of custom content yourself. On iOS use `uiColor`, and on macOS use `nsColor`, for similarly adaptive colors in native controls. The `lightRGB` and `darkRGB` properties expose the underlying 24-bit sRGB values. These neutral tokens are base colors. Keep the system's accessibility-specific colors and adjustments for controls and selection, and verify text contrast and recognizability of custom surfaces.
+
+## Buttons and icons
+
+`NotelligentPrimaryButton` creates a native button and applies the same modifier as the primary action example. Its label can be any SwiftUI view. `NotelligentIconButton` requires an accessible name and accepts a system image or a custom icon. The default minimum label size is 44 points on iOS and iPadOS. macOS uses native sizing unless you provide `minimumSize`. Apply ordinary SwiftUI modifiers to configure the color, size or enabled state.
+
+```swift
+import NotelligentUI
+import SwiftUI
+
+struct ActionButtonsExample: View {
+    @State private var saved: Bool = false
+
+    var body: some View {
+        HStack {
+            NotelligentPrimaryButton(action: { saved = true }) {
+                Label("Save", systemImage: "checkmark")
+            }
+            .disabled(saved)
+
+            NotelligentIconButton(
+                systemName: "xmark",
+                accessibilityLabel: Text("Clear"),
+                action: { saved = false })
+        }
+    }
+}
+```
+
+## Confirmations
+
+Use `notelligentConfirmation` for a standard alert with cancel and confirm actions. You control when the alert is presented and what the actions do. The confirming action supports the ordinary or destructive system role. All titles and the optional message accept `Text` so the app controls localization.
+
+```swift
+import NotelligentUI
+import SwiftUI
+
+struct ConfirmationExample: View {
+    @State private var confirmingDeletion: Bool = false
+    @State private var hasDraft: Bool = true
+
+    var body: some View {
+        Button("Delete draft", role: .destructive) { confirmingDeletion = true }
+            .disabled(!hasDraft)
+            .notelligentConfirmation(
+                Text("Delete draft?"), isPresented: $confirmingDeletion,
+                message: Text("The draft will be removed."),
+                confirmTitle: Text("Delete"), confirmRole: .destructive,
+                onConfirm: { hasDraft = false })
+    }
+}
+```
+
+## Floating surfaces and progress
+
+Use `notelligentFloatingSurface(in:)` once around a group of custom floating controls. It uses regular Liquid Glass on iOS, iPadOS and macOS 26 with a supporting SDK. Earlier OS versions and compilers use regular material. Reduce Transparency, Increased Contrast or `prefersGlass: false` selects an opaque background. The default boundary is shown with Increased Contrast. Set `borderPolicy: .whenOpaque` to show a boundary on all opaque surfaces.
+
+The shape, opaque background, boundary color and width can be configured. A translucent `glassScrim` helps contrast over changing content. Set it according to the app's background and verify readability in both appearances. Use `NotelligentFloatingSurface` directly for a decorative background behind a custom layout. It does not intercept input or add an accessibility element.
+
+```swift
+import NotelligentUI
+import SwiftUI
+
+struct FloatingControlsExample: View {
+    @Environment(\.colorScheme) private var scheme: ColorScheme
+    @State private var loading: Bool = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                NotelligentIconButton(
+                    systemName: "arrow.clockwise",
+                    accessibilityLabel: Text("Reload"),
+                    action: { loading = true })
+                NotelligentIconButton(
+                    systemName: "xmark",
+                    accessibilityLabel: Text("Cancel"),
+                    action: { loading = false })
+            }
+            .buttonStyle(.plain)
+            .padding(8)
+            .notelligentFloatingSurface(
+                in: Capsule(),
+                glassScrim: scheme == .dark ? .black.opacity(0.35) : .clear)
+
+            if loading {
+                NotelligentProgressPanel("Loading")
+            }
+        }
+    }
+}
+```
+
+`NotelligentProgressPanel` supports a text label, a custom label or no label. It uses the native indeterminate progress indicator inside a floating surface. It does not manage the operation or block interaction. Standard sheets, popovers, menus and toolbars already have their own platform material. Use their system rendering for those surfaces.
+
+## Bounded modals
+
+`NotelligentModalSurface` provides a scrollable surface for a modal that needs explicit size and clearance constraints. It defaults to an opaque surface, a maximum width of 480 points and a maximum height of 700 points. Both the content and the action group scroll together. The heading receives accessibility focus when the surface appears, and the surface exposes modal accessibility traits. Use the platform alert for ordinary confirmations.
+
+The caller owns presentation, action behavior and dismissal. Disable and hide the underlying content from accessibility before placing the modal in an overlay. Supply outer clearance for any occupied window region, `contentPadding` for the content and `scrollAccessibilityIdentifier` for the scroll view if needed. You may supply your own background view. Give action labels sufficient interactive height and preserve their native roles and accessibility names. The dimming layer intercepts taps without dismissing the modal.
+
+```swift
+import NotelligentUI
+import SwiftUI
+
+struct BoundedModalExample: View {
+    @State private var reviewing: Bool = false
+    @State private var accepted: Bool = false
+
+    var body: some View {
+        VStack {
+            Text(accepted ? "Accepted" : "Pending")
+            Button("Review") { reviewing = true }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .disabled(reviewing)
+        .accessibilityHidden(reviewing)
+        .allowsHitTesting(!reviewing)
+        .overlay {
+            if reviewing {
+                NotelligentModalSurface(
+                    title: Text("Review changes"),
+                    clearance: EdgeInsets(top: 20, leading: 0, bottom: 0, trailing: 0),
+                    contentPadding: 24
+                ) {
+                    Text("Check the proposed changes and decide whether to continue.")
+                        .fixedSize(horizontal: false, vertical: true)
+                } actions: {
+                    Button(role: .cancel, action: { reviewing = false }) {
+                        Text("Cancel")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .keyboardShortcut(.cancelAction)
+
+                    NotelligentPrimaryButton(action: {
+                        accepted = true
+                        reviewing = false
+                    }) {
+                        Text("Confirm")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                }
+                .accessibilityAction(.escape) { reviewing = false }
+            }
+        }
+    }
+}
+```
