@@ -7,7 +7,7 @@ Native controls, adaptive surfaces, and accessible dialogs for Apple platforms a
 Use the `NotelligentUI` library product with Swift tools 5.9 or later on iOS and iPadOS 16 or later, or macOS 13 or later. Pin the package in `Package.swift`.
 
 ```swift
-.package(url: "https://github.com/ymuichiro/notelligent-ui.git", exact: "1.1.0")
+.package(url: "https://github.com/ymuichiro/notelligent-ui.git", exact: "1.2.0")
 ```
 
 ```swift
@@ -29,7 +29,7 @@ Run `swift test` on macOS to verify the package.
 Copy the files you use from a fixed release into your local assets.
 
 ```sh
-git clone --branch 1.1.0 --depth 1 https://github.com/ymuichiro/notelligent-ui.git
+git clone --branch 1.2.0 --depth 1 https://github.com/ymuichiro/notelligent-ui.git
 ```
 
 ```html
@@ -44,6 +44,10 @@ git clone --branch 1.1.0 --depth 1 https://github.com/ymuichiro/notelligent-ui.g
 The stylesheet also works with plain HTML. The optional ES module includes native controls, field associations, status messages, and dialog focus management. Keep `notelligent-ui.d.mts` beside the module for TypeScript.
 
 See [Web usage and verification](Web/README.md) and [the example](Web/example.html).
+
+## Release 1.2.0
+
+SwiftUI adds icon-only menus, a modal overlay that disables interaction and accessibility on the underlying view, and higher-contrast colors for custom content. Web adds a loading indicator with reduced-motion support, filter button states, and icons for signing out, deleting, and downloading. Existing integrations can adopt these additions individually.
 
 ## Release 1.1.0
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buttonProps, createButton, iconButtonProps, iconPaths, fieldProps, inputProps, statusProps, dialogProps } from "./notelligent-ui.mjs";
+import { buttonProps, createButton, filterButtonProps, iconButtonProps, iconPaths, fieldProps, inputProps, statusProps, spinnerProps, applySpinner, dialogProps } from "./notelligent-ui.mjs";
 
 test("button properties are explicit and reject invalid types and states", () => {
   assert.deepEqual(buttonProps(), { className: "nui-button", type: "button" });
@@ -21,6 +21,19 @@ test("a new button never inherits the browser's implicit submit type", () => {
   assert.equal(createButton(document, "Save", { type: "submit" }).type, "submit");
 });
 
+test("filter buttons require an explicit pressed state and preserve safe native behavior", () => {
+  assert.deepEqual(filterButtonProps({ pressed: true, size: "compact", disabled: true, className: "extra" }), {
+    className: "nui-button nui-button--compact nui-filter-button extra", type: "button", disabled: true, "aria-pressed": true,
+  });
+  assert.deepEqual(filterButtonProps({ pressed: false }), {
+    className: "nui-button nui-filter-button", type: "button", "aria-pressed": false,
+  });
+  assert.throws(() => filterButtonProps(), TypeError);
+  assert.throws(() => filterButtonProps({}), TypeError);
+  assert.throws(() => filterButtonProps({ pressed: "true" }), TypeError);
+  assert.throws(() => filterButtonProps({ pressed: true, disabled: "false" }), TypeError);
+});
+
 test("icon buttons require an explicit label and a known icon", () => {
   assert.equal(iconButtonProps({ icon: "close", label: " Close " })["aria-label"], "Close");
   assert.throws(() => iconButtonProps({ icon: "close", label: " " }), TypeError);
@@ -29,6 +42,10 @@ test("icon buttons require an explicit label and a known icon", () => {
   const paths = iconPaths("check");
   paths.length = 0;
   assert.ok(iconPaths("check").length > 0);
+  for (const name of ["logout", "trash", "download"]) {
+    assert.ok(iconPaths(name).length > 0);
+    assert.equal(iconButtonProps({ icon: name, label: name })["aria-label"], name);
+  }
 });
 
 test("field properties link labels, description and errors without duplicating ID references", () => {
@@ -49,6 +66,39 @@ test("status semantics are chosen independently of their visual tone", () => {
   assert.equal(statusProps({ tone: "warning", urgency: "assertive" }).role, "alert");
   assert.equal(statusProps({ urgency: "off" }).role, undefined);
   assert.throws(() => statusProps({ urgency: "invalid" }), TypeError);
+});
+
+test("a loading spinner is either named indeterminate progress or decorative", () => {
+  assert.deepEqual(spinnerProps({ label: " Loading ", className: "extra" }), {
+    className: "nui-spinner extra", role: "progressbar", "aria-label": "Loading",
+  });
+  assert.deepEqual(spinnerProps({ decorative: true }), { className: "nui-spinner", "aria-hidden": true });
+  assert.throws(() => spinnerProps(), TypeError);
+  assert.throws(() => spinnerProps({}), TypeError);
+  assert.throws(() => spinnerProps({ label: " " }), TypeError);
+  assert.throws(() => spinnerProps({ label: true }), TypeError);
+  assert.throws(() => spinnerProps({ decorative: true, label: "Loading" }), TypeError);
+  assert.throws(() => spinnerProps({ decorative: false }), TypeError);
+  assert.throws(() => spinnerProps({ decorative: "true" }), TypeError);
+});
+
+test("applying a spinner preserves host classes and replaces its accessibility attributes", () => {
+  const attributes = new Map();
+  const classes = new Set(["host-class"]);
+  const element = {
+    localName: "span",
+    classList: { add(...values) { values.forEach(value => classes.add(value)); }, remove() {} },
+    setAttribute(name, value) { attributes.set(name, value); },
+    removeAttribute(name) { attributes.delete(name); },
+  };
+  assert.equal(applySpinner(element, { label: "Saving" }), element);
+  assert.deepEqual(Object.fromEntries(attributes), { role: "progressbar", "aria-label": "Saving" });
+  applySpinner(element, { decorative: true });
+  assert.deepEqual(Object.fromEntries(attributes), { "aria-hidden": "true" });
+  applySpinner(element, { label: "Loading" });
+  assert.deepEqual(Object.fromEntries(attributes), { role: "progressbar", "aria-label": "Loading" });
+  assert.deepEqual([...classes], ["host-class", "nui-spinner"]);
+  assert.throws(() => applySpinner({ localName: "button" }, { decorative: true }), TypeError);
 });
 
 test("dialog properties specify exactly one accessible name", () => {

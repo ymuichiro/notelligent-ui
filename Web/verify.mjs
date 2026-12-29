@@ -1,4 +1,4 @@
-import { applyButton, applyField, applyStatus, buttonProps, createButton, createIconButton, dialogProps, openDialog, closeDialog } from "./notelligent-ui.mjs";
+import { applyButton, applyField, applyStatus, applySpinner, buttonProps, createButton, createIconButton, filterButtonProps, dialogProps, openDialog, closeDialog } from "./notelligent-ui.mjs";
 
 const results = document.getElementById("results");
 let passed = 0;
@@ -110,6 +110,42 @@ const iconButton = createIconButton(document, { icon: "close", label: "Close dia
 const icon = iconButton.querySelector("svg");
 check("icon button has a name and decorative native SVG", iconButton.getAttribute("aria-label") === "Close dialog" && icon.getAttribute("aria-hidden") === "true" && icon.getAttribute("stroke-width") === "2");
 
+for (const [name, accessibleLabel] of [["logout", "Sign out"], ["trash", "Delete"], ["download", "Download"]]) {
+  const button = createIconButton(document, { icon: name, label: accessibleLabel });
+  const image = button.querySelector("svg");
+  check(`${name} icon has a name and decorative SVG paths`, button.getAttribute("aria-label") === accessibleLabel && image.getAttribute("aria-hidden") === "true" && image.querySelectorAll("path[d]").length > 0);
+  custom.append(button);
+}
+
+for (const scheme of ["light", "dark"]) {
+  const fixture = document.getElementById(scheme);
+  const group = document.createElement("div");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Item filter");
+  const filters = ["All", "Unread"];
+  const buttons = filters.map((label) => createButton(document, label));
+  function updateFilter(selected) {
+    buttons.forEach((button, index) => {
+      const props = filterButtonProps({ pressed: index === selected });
+      button.className = props.className;
+      button.type = props.type;
+      button.setAttribute("aria-pressed", String(props["aria-pressed"]));
+    });
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener("click", () => updateFilter(index));
+    group.append(button);
+  });
+  fixture.append(group);
+  updateFilter(0);
+  const selectedStyle = getComputedStyle(buttons[0]);
+  const idleStyle = getComputedStyle(buttons[1]);
+  check(`${scheme} pressed filter has distinct, readable styling`, selectedStyle.backgroundColor !== idleStyle.backgroundColor && contrast(selectedStyle.color, selectedStyle.backgroundColor) >= 4.5);
+  buttons[1].focus();
+  buttons[1].click();
+  check(`${scheme} filter stays a focused native button when selection changes`, buttons[0].getAttribute("aria-pressed") === "false" && buttons[1].getAttribute("aria-pressed") === "true" && buttons[1].type === "button" && document.activeElement === buttons[1]);
+}
+
 const container = document.createElement("div");
 const label = document.createElement("label");
 const fieldControl = document.createElement("input");
@@ -140,6 +176,28 @@ for (const scheme of ["light", "dark"]) {
   }
 }
 status.remove();
+
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const forcedColors = matchMedia("(forced-colors: active)").matches;
+for (const scheme of ["light", "dark"]) {
+  const fixture = document.getElementById(scheme);
+  const spinner = applySpinner(document.createElement("span"), { label: "Loading" });
+  fixture.append(spinner);
+  const style = getComputedStyle(spinner);
+  check(`${scheme} spinner exposes named indeterminate progress`, spinner.getAttribute("role") === "progressbar" && spinner.getAttribute("aria-label") === "Loading" && !spinner.hasAttribute("aria-valuenow") && !spinner.hasAttribute("aria-hidden"));
+  check(`${scheme} spinner inherits color and has a visible ring`, style.borderTopColor === style.color && Number.parseFloat(style.borderTopWidth) > 0 && Number.parseFloat(style.width) > 0 && style.borderTopStyle === "solid" && contrast(style.borderTopColor, getComputedStyle(fixture).backgroundColor) >= 3);
+  check(`${scheme} spinner respects reduced motion (${reduceMotion})`, style.animationName === (reduceMotion ? "none" : "nui-spin"));
+  check(`${scheme} spinner ring retains a visible gap (forced colors: ${forcedColors})`, forcedColors ? style.borderInlineEndStyle === "none" : style.borderInlineEndColor === "rgba(0, 0, 0, 0)");
+  spinner.hidden = true;
+  check(`${scheme} completed loading can hide its spinner`, getComputedStyle(spinner).display === "none");
+  spinner.hidden = false;
+
+  const loading = applyStatus(document.createElement("p"), { urgency: "polite" });
+  applySpinner(spinner, { decorative: true });
+  loading.append(spinner, " Loading items…");
+  fixture.append(loading);
+  check(`${scheme} adjacent status retains the only live message`, loading.getAttribute("role") === "status" && spinner.getAttribute("aria-hidden") === "true" && !spinner.hasAttribute("role") && !spinner.hasAttribute("aria-label") && !spinner.hasAttribute("aria-live"));
+}
 
 const modalArea = document.createElement("section");
 modalArea.className = "verification-modal-area";

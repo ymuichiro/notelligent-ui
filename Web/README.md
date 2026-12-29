@@ -30,7 +30,7 @@ applyButton(save, { variant: "primary", disabled: true });
 
 `buttonProps` and `createButton` default to `type="button"`. Use `submit` or `reset` explicitly for form actions. `applyButton` preserves the existing native button type and disabled state when those options are omitted, and replaces previously applied library button variant/size classes while retaining other classes. Variants are `default`, `primary`, `secondary`, `quiet` and `destructive`. Sizes are `default`, `compact` and `large`.
 
-`iconButtonProps` and `createIconButton` require a meaningful accessible label and a known icon name. Available icons are `close`, `check`, `plus`, `search`, `refresh`, `chevron-left`, `chevron-right` and `chevron-down`. The SVG itself is decorative. `iconPaths`, `iconProps` and `createIcon` can render an icon beside visible text.
+`iconButtonProps` and `createIconButton` require a meaningful accessible label and a known icon name. Available icons are `close`, `check`, `plus`, `search`, `refresh`, `chevron-left`, `chevron-right`, `chevron-down`, `logout`, `trash` and `download`. The SVG itself is decorative. `iconPaths`, `iconProps` and `createIcon` can render an icon beside visible text.
 
 For React, spread the same typed properties into a native component. Pass the children, handlers and refs normally. The library has no React import.
 
@@ -43,6 +43,28 @@ import { buttonProps, iconButtonProps, iconProps, iconPaths } from "./notelligen
 <button {...iconButtonProps({ icon: "refresh", label: "Refresh", variant: "quiet" })} onClick={refreshItems}>
   <svg {...iconProps()}>{iconPaths("refresh").map((d) => <path key={d} d={d} />)}</svg>
 </button>
+```
+
+## List filters
+
+Use native buttons with `aria-pressed` for filters that change the displayed results. The application supplies the group name, labels, selected state and event handlers. Keep native keyboard behavior. For navigation between pages or panels, retain the appropriate navigation or tab semantics.
+
+```html
+<div role="group" aria-label="Item filter">
+  <button class="nui-button nui-filter-button" type="button" aria-pressed="true">All</button>
+  <button class="nui-button nui-filter-button" type="button" aria-pressed="false">Unread</button>
+</div>
+```
+
+`filterButtonProps` provides a native button type and a selected appearance linked to the required `pressed` boolean. It accepts the existing `size`, `disabled` and `className` options.
+
+```tsx
+import { filterButtonProps } from "./notelligent-ui.mjs";
+
+<div role="group" aria-label="Item filter">
+  <button {...filterButtonProps({ pressed: filter === "all" })} onClick={() => setFilter("all")}>All</button>
+  <button {...filterButtonProps({ pressed: filter === "unread" })} onClick={() => setFilter("unread")}>Unread</button>
+</div>
 ```
 
 ## Fields and statuses
@@ -68,6 +90,33 @@ For existing HTML, use `applyField({ container, label, control, description, err
 applyStatus(message, { tone: "error", urgency: "polite" });
 message.textContent = "Could not save. Try again.";
 ```
+
+## Loading
+
+Use `nui-spinner` on an empty span for an indeterminate loading indicator. It inherits the surrounding text color and scales with its font size. It remains visible without rotation when reduced motion is enabled, including in forced colors.
+
+Choose a named progress indicator for a standalone spinner. For a spinner accompanying a visible label or an existing live region, hide the spinner from assistive technology to avoid announcing the same state twice.
+
+```html
+<span class="nui-spinner" role="progressbar" aria-label="Loading"></span>
+<p class="nui-status" role="status" aria-atomic="true">
+  <span class="nui-spinner" aria-hidden="true"></span> Loading items…
+</p>
+```
+
+`spinnerProps` supports the same two modes and requires either a non-empty `label` or `decorative: true`. `applySpinner(span, options)` sets the class and accessibility attributes on an existing span.
+
+```tsx
+import { spinnerProps, statusProps } from "./notelligent-ui.mjs";
+
+{loading && <span {...spinnerProps({ label: "Loading" })} />}
+<p {...statusProps({ urgency: "polite" })}>
+  {loading && <span {...spinnerProps({ decorative: true })} />}
+  {loading ? "Loading items…" : "Items loaded."}
+</p>
+```
+
+The application controls visibility, loading and completion messages, cancellation and retries. When a loading message already uses a live region, keep it and use a decorative spinner. A named spinner exposes indeterminate progress without an additional live announcement. Use localized labels and text, and remove or hide the spinner when loading ends.
 
 ## Panels, floating surfaces and dialogs
 
@@ -128,4 +177,4 @@ Serve this directory locally to load ES modules in the browser. For example, wit
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [verify.html](verify.html) for native form, field, status, contrast, icon and dialog focus checks. Open [example.html](example.html) to try the controls, Tab navigation, required input, popover, Escape cancellation, close and confirmation. Inspect light/dark and narrow/wide appearances, and increased text size. Check high contrast and forced colors where supported.
+Open [verify.html](verify.html) for native form, filter, field, status, spinner, contrast, icon and dialog focus checks. Open [example.html](example.html) to try the controls, Tab navigation, required input, popover, Escape cancellation, close and confirmation. Inspect light/dark and narrow/wide appearances, and increased text size. Enable reduced motion and rerun the checks to verify the static spinner. Check high contrast and forced colors where supported.
