@@ -1,0 +1,19 @@
+:root { color-scheme: light dark; }
+body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; }
+main { max-inline-size: 32rem; margin-inline: auto; padding: 2rem 1rem; }
+h1 { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+h1, h2, p { margin-block: 0 0.5rem; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+form { display: grid; gap: 1rem; }
+label { display: grid; gap: .25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.utilities, .nui-disclosure { margin-block: 1rem; }
+#notice { margin-block: 1rem 0; }
+.swatches { display: grid; gap: .5rem; }
+.swatches > div { padding: .75rem; border-radius: .5rem; }
+.swatch-background { background: var(--nui-background); }
+.swatch-surface { background: var(--nui-surface); }
+.swatch-selection { background: var(--nui-selection); }
+.swatch-primary { background: var(--nui-primary-text); color: var(--nui-background); }
+.swatch-secondary { background: var(--nui-secondary-text); color: var(--nui-background); }
