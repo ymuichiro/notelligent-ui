@@ -21,7 +21,35 @@ final class NotelligentUITests: XCTestCase {
     for (color, light, dark) in colors {
       XCTAssertEqual(color.lightRGB, light)
       XCTAssertEqual(color.darkRGB, dark)
+      XCTAssertEqual(color.rgb(for: .light), light)
+      XCTAssertEqual(color.rgb(for: .dark), dark)
+      XCTAssertEqual(color.color(for: .light), color.color(for: .light, contrast: .standard))
+      XCTAssertEqual(color.color(for: .dark), color.color(for: .dark, contrast: .standard))
       XCTAssertNotEqual(color.color(for: .light), color.color(for: .dark))
+    }
+  }
+
+  func testIncreasedContrastPaletteChangesSelectionAndSecondaryText() {
+    let expected: [(NotelligentNeutralColor, UInt32, UInt32)] = [
+      (.background, 0xFAFAFA, 0x121212),
+      (.surface, 0xF1F1F1, 0x1B1B1B),
+      (.selection, 0xD4D4D4, 0x393939),
+      (.primaryText, 0x171717, 0xF2F2F2),
+      (.secondaryText, 0x171717, 0xF2F2F2),
+    ]
+    for (token, light, dark) in expected {
+      XCTAssertEqual(token.rgb(for: .light, contrast: .increased), light)
+      XCTAssertEqual(token.rgb(for: .dark, contrast: .increased), dark)
+      for (scheme, value) in [(ColorScheme.light, light), (.dark, dark)] {
+        let color = Color(
+          .sRGB,
+          red: Double((value >> 16) & 255) / 255,
+          green: Double((value >> 8) & 255) / 255,
+          blue: Double(value & 255) / 255,
+          opacity: 1
+        )
+        XCTAssertEqual(token.color(for: scheme, contrast: .increased), color)
+      }
     }
   }
 
@@ -30,8 +58,14 @@ final class NotelligentUITests: XCTestCase {
     let backgrounds: [NotelligentNeutralColor] = [.background, .surface, .selection]
     for text in texts {
       for background in backgrounds {
-        XCTAssertGreaterThanOrEqual(contrast(text.lightRGB, background.lightRGB), 4.5)
-        XCTAssertGreaterThanOrEqual(contrast(text.darkRGB, background.darkRGB), 4.5)
+        for scheme in [ColorScheme.light, .dark] {
+          for preference in [ColorSchemeContrast.standard, .increased] {
+            XCTAssertGreaterThanOrEqual(
+              contrast(
+                text.rgb(for: scheme, contrast: preference),
+                background.rgb(for: scheme, contrast: preference)), 4.5)
+          }
+        }
       }
     }
   }

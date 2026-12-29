@@ -14,6 +14,20 @@ public enum NotelligentConfirmationRole: Sendable {
 }
 
 extension View {
+  /// Overlays a custom modal and removes its underlying content from interaction and accessibility
+  /// while it is presented. Apply to the view containing the entire underlying interactive area.
+  public func notelligentModalOverlay<Modal: View>(
+    isPresented: Bool, @ViewBuilder content: () -> Modal
+  ) -> some View {
+    self
+      .disabled(isPresented)
+      .accessibilityHidden(isPresented)
+      .allowsHitTesting(!isPresented)
+      .overlay {
+        if isPresented { content() }
+      }
+  }
+
   /// Presents the system alert with a cancel action and a confirming action.
   public func notelligentConfirmation(
     _ title: Text, isPresented: Binding<Bool>, message: Text? = nil,

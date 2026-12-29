@@ -52,7 +52,23 @@ struct NeutralColorExample: View {
 }
 ```
 
-The `color` property adapts to the system appearance. Use `color(for:)` with an explicit `ColorScheme` when choosing the appearance of custom content yourself. On iOS use `uiColor`, and on macOS use `nsColor`, for similarly adaptive colors in native controls. The `lightRGB` and `darkRGB` properties expose the underlying 24-bit sRGB values. These neutral tokens are base colors. Keep the system's accessibility-specific colors and adjustments for controls and selection, and verify text contrast and recognizability of custom surfaces.
+The `color` property adapts to the system appearance. Use `color(for:)` with an explicit `ColorScheme` when choosing the appearance of custom content yourself. On iOS use `uiColor`, and on macOS use `nsColor`, for similarly adaptive native colors. The `lightRGB` and `darkRGB` properties expose the underlying 24-bit sRGB values. These APIs use the standard-contrast palette.
+
+For custom content that responds to Increased Contrast, use the explicit contrast-aware API. `rgb(for:contrast:)` resolves the same 24-bit sRGB value for custom drawing or embedded content. Increased Contrast strengthens selection and makes secondary text the same color as primary text. Use system semantic colors on native controls.
+
+```swift
+struct ContrastExample: View {
+    @Environment(\.colorScheme) private var scheme: ColorScheme
+    @Environment(\.colorSchemeContrast) private var contrast: ColorSchemeContrast
+
+    var body: some View {
+        Text("Selected item")
+            .foregroundStyle(NotelligentNeutralColor.secondaryText.color(for: scheme, contrast: contrast))
+            .padding()
+            .background(NotelligentNeutralColor.selection.color(for: scheme, contrast: contrast))
+    }
+}
+```
 
 ## Buttons and icons
 
@@ -78,6 +94,24 @@ struct ActionButtonsExample: View {
                 action: { saved = false })
         }
     }
+}
+```
+
+## Icon menus
+
+`NotelligentIconMenu` uses SwiftUI's native `Menu` with an icon and a required accessible name. Its minimum label sizing follows the same platform defaults as `NotelligentIconButton`. On macOS, native menu styles may constrain the requested label size and the system determines the control size. Supply menu content with a view builder and choose a system image or a custom icon view. Apply SwiftUI menu styles and other modifiers as needed for the surrounding controls.
+
+```swift
+NotelligentIconMenu(systemName: "ellipsis", accessibilityLabel: Text("Options")) {
+    Button("Rename", action: rename)
+    Button("Delete", role: .destructive, action: delete)
+}
+
+NotelligentIconMenu(accessibilityLabel: Text("Settings"), minimumSize: 44) {
+    Button("Appearance", action: showAppearance)
+} icon: {
+    Image(systemName: "gearshape")
+        .font(.title3)
 }
 ```
 
@@ -151,7 +185,7 @@ struct FloatingControlsExample: View {
 
 `NotelligentModalSurface` provides a scrollable surface for a modal that needs explicit size and clearance constraints. It defaults to an opaque surface, a maximum width of 480 points and a maximum height of 700 points. Both the content and the action group scroll together. The heading receives accessibility focus when the surface appears, and the surface exposes modal accessibility traits. Use the platform alert for ordinary confirmations.
 
-The caller owns presentation, action behavior and dismissal. Disable and hide the underlying content from accessibility before placing the modal in an overlay. Supply outer clearance for any occupied window region, `contentPadding` for the content and `scrollAccessibilityIdentifier` for the scroll view if needed. You may supply your own background view. Give action labels sufficient interactive height and preserve their native roles and accessibility names. The dimming layer intercepts taps without dismissing the modal.
+The caller owns presentation, action behavior and dismissal. Apply `notelligentModalOverlay(isPresented:content:)` to the underlying interactive area of a custom modal. While the Boolean is true, the modifier disables the base view, hides it from accessibility and removes it from hit testing. The overlay is presented above these modifiers and its controls remain interactive. Use ordinary system sheets and alerts for standard presentations. Supply outer clearance for any occupied window region, `contentPadding` for the content and `scrollAccessibilityIdentifier` for the scroll view if needed. You may supply your own background view. Give action labels sufficient interactive height and preserve their native roles and accessibility names. The dimming layer intercepts taps without dismissing the modal.
 
 ```swift
 import NotelligentUI
@@ -167,36 +201,31 @@ struct BoundedModalExample: View {
             Button("Review") { reviewing = true }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .disabled(reviewing)
-        .accessibilityHidden(reviewing)
-        .allowsHitTesting(!reviewing)
-        .overlay {
-            if reviewing {
-                NotelligentModalSurface(
-                    title: Text("Review changes"),
-                    clearance: EdgeInsets(top: 20, leading: 0, bottom: 0, trailing: 0),
-                    contentPadding: 24
-                ) {
-                    Text("Check the proposed changes and decide whether to continue.")
-                        .fixedSize(horizontal: false, vertical: true)
-                } actions: {
-                    Button(role: .cancel, action: { reviewing = false }) {
-                        Text("Cancel")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .keyboardShortcut(.cancelAction)
-
-                    NotelligentPrimaryButton(action: {
-                        accepted = true
-                        reviewing = false
-                    }) {
-                        Text("Confirm")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
+        .notelligentModalOverlay(isPresented: reviewing) {
+            NotelligentModalSurface(
+                title: Text("Review changes"),
+                clearance: EdgeInsets(top: 20, leading: 0, bottom: 0, trailing: 0),
+                contentPadding: 24
+            ) {
+                Text("Check the proposed changes and decide whether to continue.")
+                    .fixedSize(horizontal: false, vertical: true)
+            } actions: {
+                Button(role: .cancel, action: { reviewing = false }) {
+                    Text("Cancel")
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .accessibilityAction(.escape) { reviewing = false }
+                .buttonStyle(.bordered)
+                .keyboardShortcut(.cancelAction)
+
+                NotelligentPrimaryButton(action: {
+                    accepted = true
+                    reviewing = false
+                }) {
+                    Text("Confirm")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
             }
+            .accessibilityAction(.escape) { reviewing = false }
         }
     }
 }

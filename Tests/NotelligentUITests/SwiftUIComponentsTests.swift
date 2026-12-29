@@ -55,6 +55,107 @@ final class SwiftUIComponentsTests: XCTestCase {
   }
 
   @MainActor
+  func testIconMenuAcceptsNativeItemsAndCustomIconSize() async throws {
+    let systemIconMenu = NotelligentIconMenu(
+      systemName: "ellipsis", accessibilityLabel: Text("Options"), minimumSize: 44
+    ) {
+      Button("Rename", action: {})
+      Button("Delete", role: .destructive, action: {})
+    }
+    let customIconMenu = NotelligentIconMenu(
+      accessibilityLabel: Text("Options"), minimumSize: 48
+    ) {
+      Section("Actions") {
+        Button("Rename", action: {})
+      }
+    } icon: {
+      Image(systemName: "gearshape")
+        .font(.title3)
+    }
+    let menus = HStack(spacing: 0) {
+      systemIconMenu
+      customIconMenu
+    }
+    #if os(macOS)
+      let native = HStack(spacing: 0) {
+        Menu {
+          Button("Rename", action: {})
+          Button("Delete", role: .destructive, action: {})
+        } label: {
+          Image(systemName: "ellipsis")
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        Menu {
+          Section("Actions") {
+            Button("Rename", action: {})
+          }
+        } label: {
+          Image(systemName: "gearshape")
+            .font(.title3)
+            .frame(minWidth: 48, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+      }
+      let image: CGImage = try render(
+        menus.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize())
+      let nativeImage: CGImage = try render(
+        native.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize())
+      XCTAssertEqual(image.width, nativeImage.width)
+      XCTAssertEqual(image.height, nativeImage.height)
+    #else
+      let image: CGImage = try render(menus)
+      XCTAssertGreaterThanOrEqual(image.width, 92)
+      XCTAssertGreaterThanOrEqual(image.height, 48)
+    #endif
+  }
+
+  @MainActor
+  func testIconMenuUsesPlatformDefaultSize() async throws {
+    let menu = NotelligentIconMenu(systemName: "ellipsis", accessibilityLabel: Text("Options")) {
+      Button("Rename", action: {})
+    }
+    let image: CGImage = try render(menu.fixedSize())
+    #if os(macOS)
+      let native = Menu {
+        Button("Rename", action: {})
+      } label: {
+        Image(systemName: "ellipsis")
+      }
+      let nativeImage: CGImage = try render(native.fixedSize())
+      XCTAssertEqual(image.width, nativeImage.width)
+      XCTAssertEqual(image.height, nativeImage.height)
+    #else
+      XCTAssertGreaterThanOrEqual(image.width, 44)
+      XCTAssertGreaterThanOrEqual(image.height, 44)
+    #endif
+  }
+
+  @MainActor
+  func testModalOverlayChangesOnlyUnderlyingEnabledStateAndRestoresContent() async throws {
+    func presentation(_ presented: Bool) -> some View {
+      EnabledStateProbe()
+        .frame(width: 80, height: 80)
+        .notelligentModalOverlay(isPresented: presented) {
+          EnabledStateProbe()
+            .frame(width: 20, height: 20)
+        }
+    }
+
+    let closed: CGImage = try render(presentation(false))
+    XCTAssertEqual(try pixel(closed, x: 5, y: 5), [0, 255, 0, 255])
+    XCTAssertEqual(try pixel(closed, x: 40, y: 40), [0, 255, 0, 255])
+
+    let opened: CGImage = try render(presentation(true))
+    XCTAssertEqual(try pixel(opened, x: 5, y: 5), [255, 0, 0, 255])
+    XCTAssertEqual(try pixel(opened, x: 40, y: 40), [0, 255, 0, 255])
+
+    let dismissed: CGImage = try render(presentation(false))
+    XCTAssertEqual(try pixel(dismissed, x: 5, y: 5), [0, 255, 0, 255])
+    XCTAssertEqual(try pixel(dismissed, x: 40, y: 40), [0, 255, 0, 255])
+  }
+
+  @MainActor
   func testOpaqueFloatingSurfaceUsesCallerColorAndIgnoresGlassScrim() async throws {
     let view = NotelligentFloatingSurface(
       shape: RoundedRectangle(cornerRadius: 12), prefersGlass: false,
@@ -160,5 +261,13 @@ final class SwiftUIComponentsTests: XCTestCase {
       context.draw(sample, in: CGRect(x: 0, y: 0, width: 1, height: 1))
     }
     return rgba
+  }
+}
+
+private struct EnabledStateProbe: View {
+  @Environment(\.isEnabled) private var isEnabled: Bool
+
+  var body: some View {
+    isEnabled ? Color(red: 0, green: 1, blue: 0) : Color(red: 1, green: 0, blue: 0)
   }
 }

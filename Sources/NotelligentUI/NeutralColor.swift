@@ -36,9 +36,26 @@ public enum NotelligentNeutralColor: CaseIterable, Sendable {
     }
   }
 
-  /// Resolves a neutral color for an explicitly selected appearance.
+  /// Resolves an sRGB value for a selected appearance and contrast preference.
+  public func rgb(for scheme: ColorScheme, contrast: ColorSchemeContrast = .standard) -> UInt32 {
+    if contrast == .increased {
+      switch self {
+      case .selection: return scheme == .dark ? 0x393939 : 0xD4D4D4
+      case .secondaryText: return Self.primaryText.rgb(for: scheme)
+      default: break
+      }
+    }
+    return scheme == .dark ? darkRGB : lightRGB
+  }
+
+  /// Resolves a neutral color for an explicitly selected appearance at standard contrast.
   public func color(for scheme: ColorScheme) -> Color {
-    let value: UInt32 = scheme == .dark ? darkRGB : lightRGB
+    color(for: scheme, contrast: .standard)
+  }
+
+  /// Resolves a neutral color for an explicitly selected appearance and contrast preference.
+  public func color(for scheme: ColorScheme, contrast: ColorSchemeContrast) -> Color {
+    let value: UInt32 = rgb(for: scheme, contrast: contrast)
     return Color(
       .sRGB,
       red: Double((value >> 16) & 255) / 255,
