@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Web controls</title>
+    <link rel="stylesheet" href="notelligent-ui.css" />
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; }
+      main { max-inline-size: 30rem; margin-inline: auto; padding: 2rem 1rem; }
+      h1, p { margin-block: 0 0.5rem; }
+      section { margin-block-start: 1.5rem; }
+      form { display: grid; gap: 1rem; }
+      label { display: grid; gap: 0.25rem; }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .swatches { display: grid; gap: .5rem; }
+      .swatches > div { padding: .75rem; border-radius: .5rem; }
+    </style>
+  </head>
+  <body class="nui-theme">
+    <main>
+      <h1>Preferences</h1>
+      <p class="nui-muted">Adjust the display options for this example.</p>
+      <section aria-label="Display options">
+        <form method="get">
+          <label>
+            Title
+            <input class="nui-input" placeholder="Short title" required />
+          </label>
+          <label>
+            Density
+            <select class="nui-input">
+              <option>Comfortable</option>
+              <option>Compact</option>
+            </select>
+          </label>
+          <label>
+            Notes
+            <textarea class="nui-input" rows="2" placeholder="Optional"></textarea>
+          </label>
+          <div class="actions">
+            <button class="nui-button nui-button--primary" type="submit">Apply</button>
+            <button class="nui-button" type="reset">Reset</button>
+            <button class="nui-button" type="button" disabled>Unavailable</button>
+          </div>
+        </form>
+      </section>
+      <section aria-labelledby="palette-heading">
+        <h2 id="palette-heading">Neutral colors</h2>
+        <div class="swatches">
+          <div style="background-color: var(--nui-background)">Background</div>
+          <div style="background-color: var(--nui-surface)">Surface</div>
+          <div style="background-color: var(--nui-selection)">Selection</div>
+          <div style="background-color: var(--nui-primary-text); color: var(--nui-background)">Primary text</div>
+          <div style="background-color: var(--nui-secondary-text); color: var(--nui-background)">Secondary text</div>
+        </div>
+      </section>
+      <p><a class="nui-focus" href="verify.html">Run style checks</a></p>
+    </main>
+  </body>
+</html>
