@@ -1,43 +1,50 @@
 # Notelligent UI
 
-Reusable neutral colors and control styles for native Apple apps and the web. The library has no third-party dependencies.
+Native controls, adaptive surfaces, and accessible dialogs for Apple platforms and the web. No third-party runtime dependencies.
 
 ## Apple platforms
 
-Swift tools 5.9 or later, iOS and iPadOS 16 or later, and macOS 13 or later.
-
-Use the `NotelligentUI` library product and pin the package to the release version in `Package.swift`.
+Use the `NotelligentUI` library product with Swift tools 5.9 or later on iOS and iPadOS 16 or later, or macOS 13 or later. Pin the package in `Package.swift`.
 
 ```swift
-.package(url: "https://github.com/ymuichiro/notelligent-ui.git", exact: "1.0.0")
+.package(url: "https://github.com/ymuichiro/notelligent-ui.git", exact: "1.1.0")
 ```
 
 ```swift
 import NotelligentUI
 import SwiftUI
 
-Button("Save") { save() }
-    .notelligentPrimaryAction()
-
-Text("Preferences")
-    .foregroundStyle(NotelligentNeutralColor.primaryText.color)
+NotelligentPrimaryButton(action: save) {
+    Label("Save", systemImage: "checkmark")
+}
+.disabled(isSaving)
 ```
 
-See [Apple usage](Apple.md) for details. Run `swift test` on macOS to verify the package.
+See [SwiftUI](Apple.md) for actions, progress, confirmations, and scrollable modals. See [AppKit](AppKit.md) for modal panels and floating surfaces. Use a single surface on a custom group of floating controls. System sheets and popovers already manage their own material.
+
+Run `swift test` on macOS to verify the package.
 
 ## Web
 
-Check out the version you want to use.
+Copy the files you use from a fixed release into your local assets.
 
 ```sh
-git clone --branch 1.0.0 --depth 1 https://github.com/ymuichiro/notelligent-ui.git
+git clone --branch 1.1.0 --depth 1 https://github.com/ymuichiro/notelligent-ui.git
 ```
-
-Copy `Web/notelligent-ui.css` into your application's local assets and add the stylesheet to the page.
 
 ```html
 <link rel="stylesheet" href="notelligent-ui.css" />
-<button class="nui-button nui-button--primary" type="submit">Save</button>
+<button type="button" id="save">Save</button>
+<script type="module">
+  import { applyButton } from "./notelligent-ui.mjs";
+  applyButton(document.querySelector("#save"), { variant: "primary" });
+</script>
 ```
 
-See [Web usage](Web/README.md) for theme integration and verification. Open `Web/example.html` and `Web/verify.html` in a browser.
+The stylesheet also works with plain HTML. The optional ES module includes native controls, field associations, status messages, and dialog focus management. Keep `notelligent-ui.d.mts` beside the module for TypeScript.
+
+See [Web usage and verification](Web/README.md) and [the example](Web/example.html).
+
+## Release 1.1.0
+
+This release adds reusable components alongside the existing neutral colors, primary action modifier, and CSS classes. Existing 1.0 integrations can adopt individual components as needed.
