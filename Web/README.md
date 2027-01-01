@@ -118,6 +118,32 @@ import { spinnerProps, statusProps } from "./notelligent-ui.mjs";
 
 The application controls visibility, loading and completion messages, cancellation and retries. When a loading message already uses a live region, keep it and use a decorative spinner. A named spinner exposes indeterminate progress without an additional live announcement. Use localized labels and text, and remove or hide the spinner when loading ends.
 
+## Sidebar navigation
+
+The optional [SidebarLayout](Sidebar.tsx) adapter uses the host application's React and automatic JSX runtime. Copy it beside the module and declaration, and load the matching stylesheet. The base HTML and CSS controls do not require React.
+
+```tsx
+<SidebarLayout
+  items={[{ id: "inbox", label: "Inbox" }, { id: "settings", label: "Settings" }]}
+  current={page}
+  onNavigate={setPage}
+  navigationLabel="Main navigation"
+  brand={<a className="nui-focus" href="/">Home</a>}
+  accountName={displayName}
+  accountAction={<button type="button" className="nui-button" onClick={signOut}>Sign out</button>}
+  mainId="content"
+  skipLabel="Skip to content"
+>
+  <main id="content" tabIndex={-1}>{view}</main>
+</SidebarLayout>
+```
+
+Supply unique item IDs, visible labels and optional decorative icons. Set `current` after accepting navigation. The component marks the active button with `aria-current="page"`. The host controls routing, account actions and page content. The skip link targets the focusable main element. Tab moves through native controls, and Enter or Space activates a destination.
+
+The sidebar stays at the top as the document scrolls. Avoid an extra scrolling or clipping ancestor around the layout. At short heights the sidebar scrolls independently to the account area. At 740 CSS pixels or less it becomes an in-flow header with a wrapping text grid. The optional `accountDetail` is hidden at this width.
+
+Verify navigation on a long page at the bottom, then at a short height, and at a narrow width. Check the skip link, keyboard access to the last action, visible focus, current page and text wrapping.
+
 ## Panels, floating surfaces and dialogs
 
 Use `nui-panel` for a card. Spacing and surface color group the content without a visible border. Add `nui-panel--bordered` when the boundary needs emphasis. Both variants reserve the same space and show a border in increased contrast and forced colors. An explicit `--nui-surface-border` still sets the border color on all surfaces in its scope.
