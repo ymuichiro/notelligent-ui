@@ -140,7 +140,9 @@ The optional [SidebarLayout](Sidebar.tsx) adapter uses the host application's Re
 
 Supply unique item IDs, visible labels and optional decorative icons. Set `current` after accepting navigation. The component marks the active button with `aria-current="page"`. The host controls routing, account actions and page content. The skip link targets the focusable main element. Tab moves through native controls, and Enter or Space activates a destination.
 
-The sidebar stays at the top as the document scrolls. Avoid an extra scrolling or clipping ancestor around the layout. At short heights the sidebar scrolls independently to the account area. At 740 CSS pixels or less it becomes an in-flow header with a wrapping text grid. The optional `accountDetail` is hidden at this width.
+The sidebar stays at the top as the document scrolls. Avoid an extra scrolling or clipping ancestor around the layout. At short heights the sidebar scrolls independently to the account area. At 740 CSS pixels or less it becomes an in-flow header with a wrapping text grid. The optional `accountDetail` is hidden at this width. Supply an identifying `accountName` even when the account has no display name.
+
+Quiet buttons use the same current-item styling for `aria-current="page"` in navigation and `aria-current="true"` in record lists. This leaves the focus outline available for keyboard navigation.
 
 Verify navigation on a long page at the bottom, then at a short height, and at a narrow width. Check the skip link, keyboard access to the last action, visible focus, current page and text wrapping.
 

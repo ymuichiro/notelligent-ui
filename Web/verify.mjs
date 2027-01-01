@@ -54,6 +54,16 @@ for (const scheme of ["light", "dark"]) {
   const input = fixture.querySelector("input");
   const inputStyle = getComputedStyle(input);
   check(`${scheme} fixture input boundary contrast`, contrast(inputStyle.backgroundColor, inputStyle.borderTopColor) >= 3);
+  const current = createButton(document, "Current item", { variant: "quiet" });
+  fixture.append(current);
+  for (const value of ["page", "true"]) {
+    current.setAttribute("aria-current", value);
+    const style = getComputedStyle(current);
+    check(`${scheme} current item (${value})`, strongBoundaries
+      ? style.textDecorationLine.includes("underline")
+      : style.backgroundColor === colors[2]);
+  }
+  current.remove();
   const card = getComputedStyle(fixture.querySelector(".nui-panel"));
   const outlined = getComputedStyle(fixture.querySelector(".nui-panel--bordered"));
   check(`${scheme} default card boundary`, card.borderTopColor === (strongBoundaries ? outlined.borderTopColor : "rgba(0, 0, 0, 0)"));

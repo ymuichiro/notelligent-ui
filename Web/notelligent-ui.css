@@ -487,14 +487,15 @@ dialog.nui-dialog::backdrop {
   flex: none;
 }
 
-.nui-button.nui-sidebar__item[aria-current="page"],
-.nui-button.nui-sidebar__item[aria-current="page"]:is(:hover, :active) {
+.nui-button.nui-button--quiet:is([aria-current="page"], [aria-current="true"]),
+.nui-button.nui-button--quiet:is([aria-current="page"], [aria-current="true"]):is(:hover, :active) {
   background-color: var(--nui-selection);
 }
 
 @media (forced-colors: active), (prefers-contrast: more) {
-  .nui-sidebar__item[aria-current="page"] {
+  .nui-button--quiet:is([aria-current="page"], [aria-current="true"]) {
     border-color: currentColor;
+    text-decoration: underline;
   }
 }
 
