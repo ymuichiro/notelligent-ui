@@ -42,6 +42,7 @@ const expected = {
 };
 const explicitScheme = CSS.supports("color", "light-dark(black, white)");
 const systemScheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+const strongBoundaries = matchMedia("(prefers-contrast: more), (forced-colors: active)").matches;
 for (const scheme of ["light", "dark"]) {
   const fixture = document.getElementById(scheme);
   const colors = tokens.map((token) => colorFor(fixture, `--nui-${token}`));
@@ -53,6 +54,18 @@ for (const scheme of ["light", "dark"]) {
   const input = fixture.querySelector("input");
   const inputStyle = getComputedStyle(input);
   check(`${scheme} fixture input boundary contrast`, contrast(inputStyle.backgroundColor, inputStyle.borderTopColor) >= 3);
+  const card = getComputedStyle(fixture.querySelector(".nui-panel"));
+  const outlined = getComputedStyle(fixture.querySelector(".nui-panel--bordered"));
+  check(`${scheme} default card boundary`, card.borderTopColor === (strongBoundaries ? outlined.borderTopColor : "rgba(0, 0, 0, 0)"));
+  check(`${scheme} visible optional border`, outlined.borderTopStyle === "solid" && outlined.borderTopWidth === "1px" && outlined.borderTopColor !== "rgba(0, 0, 0, 0)");
+  check(`${scheme} stable card spacing`, card.borderTopWidth === outlined.borderTopWidth && card.padding === outlined.padding);
+  for (const surface of ["nui-dialog", "nui-floating"]) {
+    const probe = document.createElement("div");
+    probe.className = surface;
+    fixture.append(probe);
+    check(`${scheme} ${surface} keeps its border`, getComputedStyle(probe).borderTop === outlined.borderTop);
+    probe.remove();
+  }
 }
 
 const custom = document.getElementById("custom");

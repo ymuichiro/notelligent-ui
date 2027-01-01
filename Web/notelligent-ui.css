@@ -330,13 +330,19 @@
   box-sizing: border-box;
   min-inline-size: 0;
   color: var(--nui-primary-text);
-  border: 1px solid var(--nui-surface-border, var(--nui-secondary-text));
+  border: 1px solid var(--nui-surface-border, transparent);
   border-radius: 0.75rem;
 }
 
 .nui-panel {
   background: var(--nui-surface);
   padding: 1rem;
+}
+
+.nui-panel--bordered,
+.nui-floating,
+.nui-dialog {
+  border-color: var(--nui-surface-border, var(--nui-secondary-text));
 }
 
 .nui-floating,

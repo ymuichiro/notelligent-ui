@@ -120,7 +120,14 @@ The application controls visibility, loading and completion messages, cancellati
 
 ## Panels, floating surfaces and dialogs
 
-Use `nui-panel` for a bordered section, `nui-floating` for a floating surface, `nui-disclosure` on native `<details>`, and `nui-dialog`, `nui-dialog__header` and `nui-dialog__actions` for the shared dialog surface and action layout. Position floating content with your existing popover or positioning mechanism. A `popover` attribute on an HTML element uses the browser's native top layer. Existing React dialog/portal systems can use the same CSS classes while retaining their original focus and dismissal behavior.
+Use `nui-panel` for a card. Spacing and surface color group the content without a visible border. Add `nui-panel--bordered` when the boundary needs emphasis. Both variants reserve the same space and show a border in increased contrast and forced colors. An explicit `--nui-surface-border` still sets the border color on all surfaces in its scope.
+
+```html
+<section class="nui-panel">…</section>
+<section class="nui-panel nui-panel--bordered">…</section>
+```
+
+Use `nui-floating` for a floating surface, `nui-disclosure` on native `<details>`, and `nui-dialog`, `nui-dialog__header` and `nui-dialog__actions` for the shared dialog surface and action layout. Position floating content with your existing popover or positioning mechanism. A `popover` attribute on an HTML element uses the browser's native top layer. Existing React dialog/portal systems can use the same CSS classes while retaining their original focus and dismissal behavior.
 
 Use a native `<dialog>` with `dialogProps` for accessible naming and `openDialog`/`closeDialog` to handle focus safely. The application decides when to open and close, which operation is confirmed, and whether a cancel event should prevent dismissal. An explicit `initialFocus` is optional. The native browser focus behavior is retained. A connected, visible, enabled trigger can regain focus at closure. A later user focus target is respected. Repeated opening of an already-open dialog is ignored. Each new opening clears the previous return value; closing can set a native `returnValue`. The actual open/close helpers return `true` when an operation is performed and `false` for a no-op.
 
